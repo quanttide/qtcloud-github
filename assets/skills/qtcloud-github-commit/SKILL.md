@@ -1,65 +1,139 @@
 ---
 name: qtcloud-github-commit
-description: 规范提交 Git 仓库变更，遵循 Conventional Commits 格式（feat/fix/docs/test/refactor/chore）。自动识别变更类型、生成提交信息、确认并推送。
+description: Git 提交技能，用于提交代码变更时，包括主仓库和子模块提交。
 ---
 
-# qtcloud-github-commit
+# qtcloud-github-commit — Git 提交技能
 
-规范提交 Git 仓库变更。
+## 提交规范
 
-## 规则
+使用 [Conventional Commits](https://www.conventionalcommits.org/) 规范：
 
-- 提交信息遵循 Conventional Commits 格式：`<type>: <description>`
-- 提交信息不超过 72 字符
-- 不提交不完整的更改
-- 提交前先 diff 确认变更内容
+```
+<type>: <description>
+```
 
-## 工作流
+### 提交类型
+
+- **feat**：新功能
+- **fix**：修复 bug
+- **docs**：文档更新
+- **test**：测试相关
+- **refactor**：代码重构
+- **chore**：构建/工具
+
+### 提交示例
+
+```bash
+git commit -m "feat: 添加新功能"
+git commit -m "fix: 修复登录问题"
+git commit -m "docs: 更新 README"
+```
+
+## 提交流程
 
 ### 1. 检查状态
 
 ```bash
 git status
-git diff HEAD
 ```
 
-### 2. 识别变更类型
+查看未提交的变更，包括：
+- 未暂存的修改（Changes not staged for commit）
+- 已暂存的修改（Changes to be committed）
 
-根据变更内容推断 commit type：
+### 2. 添加文件
 
-| 类型 | 说明 | 示例 |
-|------|------|------|
-| `feat` | 新功能 | `feat: add user authentication` |
-| `fix` | 修复 bug | `fix: resolve null pointer exception` |
-| `docs` | 文档更新 | `docs: update README` |
-| `test` | 测试相关 | `test: add unit tests for api` |
-| `refactor` | 代码重构 | `refactor: simplify logic` |
-| `chore` | 构建/工具 | `chore: update dependencies` |
+```bash
+# 添加单个文件
+git add <file>
 
-### 3. 确认并提交
+# 添加所有修改
+git add -A
+```
 
-- 若有未暂存文件，询问用户是否 `git add -A`
-- 向用户展示拟定的提交信息，确认后执行：
+### 3. 提交
 
 ```bash
 git commit -m "<type>: <description>"
 ```
 
-### 4. 推送
+### 4. 确认
 
-提交成功后自动 push：
+```bash
+git status
+```
+
+确认提交成功，当前分支应领先 origin/main n 个提交。
+
+### 5. 推送（如需）
 
 ```bash
 git push
 ```
 
-### 5. 验证并返回链接
+## 子模块提交
 
-检查 push 是否成功，返回 GitHub 提交链接：
+### 1. 子模块内提交
 
 ```bash
-git log -1 --format="%H"
-git remote get-url origin
+# 进入子模块目录
+cd docs/handbook
+
+# 检查状态
+git status
+
+# 添加并提交
+git add -A
+git commit -m "docs: 更新文档"
+
+# 推送到远程
+git push
 ```
 
-组合返回格式：`https://github.com/{org}/{repo}/commit/{commit_hash}`
+### 2. 主仓库更新子模块引用
+
+```bash
+# 返回主仓库
+cd ../..
+
+# 添加子模块引用
+git add docs/handbook
+
+# 提交
+git commit -m "chore: update handbook submodule"
+
+# 推送
+git push
+```
+
+## 常见场景
+
+### 场景一：普通代码提交
+
+```bash
+git add -A
+git commit -m "feat: 添加用户认证功能"
+git push
+```
+
+### 场景二：文档更新
+
+```bash
+git add docs/README.md
+git commit -m "docs: 更新使用说明"
+git push
+```
+
+### 场景三：子模块更新
+
+```bash
+cd docs/gallery
+git add -A
+git commit -m "docs: 添加新示例"
+git push
+cd ..
+git add docs/gallery
+git commit -m "chore: update gallery submodule"
+git push
+```

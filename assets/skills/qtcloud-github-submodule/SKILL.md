@@ -1,102 +1,131 @@
 ---
 name: qtcloud-github-submodule
-description: 管理 Git 子模块的完整生命周期：添加、移除、更新、修复冲突、查看状态。处理 detached HEAD、合并冲突等边缘情况。
+description: Git 子模块操作技能，用于管理主仓库的子模块，包括更新、提交、推送等操作。
 ---
 
-# qtcloud-github-submodule
+# qtcloud-github-submodule — Git 子模块操作技能
 
-管理 Git 子模块（添加、移除、更新、修复）。
-
-## 规则
-
-- **最小干预**：仅执行用户明确请求的操作
-- **原子提交**：每个子模块变更独立提交
-- **验证优先**：操作后运行 `git status` 和 `git submodule status` 确认
-- 子模块可能进入 detached HEAD 状态，提交前需切换到 main 分支
-
-## 子命令
-
-### add - 添加子模块
+## 查看子模块状态
 
 ```bash
-# 1. 检查远程仓库是否非空（不能是空仓库）
-git ls-remote <url> HEAD
-
-# 2. 添加子模块
-git submodule add <url> <path>
-
-# 3. 提交主仓库引用
-git add <path>
-git commit -m "feat: add <name> submodule"
-```
-
-### remove - 移除子模块
-
-```bash
-# 1. 取消初始化
-git submodule deinit -f <path>
-
-# 2. 从 Git 中移除
-git rm -f <path>
-
-# 3. （可选）删除云端仓库
-gh repo delete <owner>/<repo> --yes
-
-# 4. 清理 .git/config 残留
-git config --file .git/config --remove-section submodule.<name>
-
-# 5. 提交
-git commit -m "chore: remove <name> submodule"
-```
-
-### update - 更新子模块
-
-```bash
-# 1. 先检查子模块状态（路径必须是完整路径，如 docs/fiction）
 git submodule status
-
-# 2. 初始化（如需要）
-git submodule update --init <path>
-
-# 3. 拉取最新代码
-git submodule update --remote <path>
-
-# 4. 检查子模块状态
-git -C <path> status
-
-# 3. 若在 detached HEAD 上有提交，切换到 main 分支并合并
-git -C <path> checkout main
-git -C <path> pull
-
-# 4. 在主仓库记录变更
-git add <path>
-git commit -m "chore: update <name> submodule"
-
-# 5. 推送
-git push --recurse-submodules=on-demand
 ```
 
-### fix - 修复子模块冲突
+## 更新子模块
 
 ```bash
-# 1. 若 rebase 失败，改用 merge
-git merge --abort  # 如有需要
-git pull --no-rebase --no-recurse-submodules
+# 初始化并更新所有子模块
+git submodule update --init --recursive
 
-# 2. 解决 .gitmodules 冲突（手动编辑）
-
-# 3. 进入子模块解决 commit hash 冲突
-git -C <path> add -A
-git -C <path> commit -m "fix: resolve merge conflict"
-
-# 4. 记录解决结果
-git add <path>
-git commit -m "fix: resolve <name> submodule conflict"
+# 更新特定子模块
+git submodule update --init <子模块路径>
 ```
 
-### status - 查看状态
+## 子模块内操作
+
+### 在子模块中提交
 
 ```bash
+# 进入子模块目录
+cd docs/handbook
+
+# 检查状态
 git status
-git submodule status
+
+# 添加并提交
+git add -A
+git commit -m "docs: 更新文档"
+
+# 推送到远程
+git push
+```
+
+### 在子模块中创建分支
+
+```bash
+cd docs/handbook
+git checkout -b feature/my-feature
+```
+
+## 主仓库更新子模块引用
+
+```bash
+# 返回主仓库
+cd ../..
+
+# 添加子模块引用变更
+git add docs/handbook
+
+# 提交子模块引用更新
+git commit -m "chore: update handbook submodule"
+
+# 推送到远程
+git push
+```
+
+## 添加新子模块
+
+```bash
+# 添加子模块
+git submodule add <仓库URL> <子模块路径>
+
+# 初始化子模块
+git submodule init
+```
+
+## 删除子模块
+
+```bash
+# 取消注册子模块
+git submodule deinit -f <子模块路径>
+
+# 删除子模块目录
+rm -rf <子模块路径>
+
+# 从版本控制中删除
+git rm -f <子模块路径>
+
+# 删除 .git/modules 中的缓存
+rm -rf .git/modules/<子模块路径>
+```
+
+## 常见场景
+
+### 场景一：更新现有子模块内容
+
+```bash
+# 1. 在子模块中提交并推送
+cd docs/gallery
+git add -A
+git commit -m "docs: 添加新示例"
+git push
+
+# 2. 返回主仓库，更新引用
+cd ../..
+git add docs/gallery
+git commit -m "chore: update gallery submodule"
+git push
+```
+
+### 场景二：切换子模块分支
+
+```bash
+cd docs/handbook
+git checkout main
+git pull origin main
+cd ..
+git add docs/handbook
+git commit -m "chore: switch handbook to main branch"
+```
+
+### 场景三：子模块回滚
+
+```bash
+cd docs/handbook
+git log --oneline -5
+git reset --hard <commit-hash>
+git push --force
+cd ..
+git add docs/handbook
+git commit -m "chore: rollback handbook submodule"
 ```
